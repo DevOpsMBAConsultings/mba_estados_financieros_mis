@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="0">
+
+    <!-- ═══ Balance general (balanza de comprobación por cuenta) ═══
+         Misma plantilla que el Libro mayor por cuenta: filas por cuenta con
+         Saldo inicial / Debe / Haber / Saldo. Es la versión MIS del
+         "Balance general" de Odoo Enterprise (Libros contables). -->
+    <record id="instance_balance_general_tb" model="mis.report.instance">
+        <field name="name">Balance general</field>
+        <field name="report_id" ref="report_libro_mayor" />
+    </record>
+
+    <record id="instance_balance_general_tb_periodo" model="mis.report.instance.period">
+        <field name="name">A la fecha</field>
+        <field name="report_instance_id" ref="instance_balance_general_tb" />
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">y</field>
+        <field name="offset">0</field>
+        <field name="sequence">10</field>
+    </record>
+
+</odoo>
