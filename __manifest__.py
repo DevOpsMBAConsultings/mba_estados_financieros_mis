@@ -50,7 +50,7 @@ cuentas.
     'license': 'LGPL-3',
     'depends': [
         'mis_builder',
-        'mba-oca-mis_template_financial_report',
+        'mis_template_financial_report',
     ],
     'data': [
         'data/account_account_tag.xml',
