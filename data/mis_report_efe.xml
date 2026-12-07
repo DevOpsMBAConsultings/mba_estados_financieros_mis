@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Estado de Flujos de Efectivo (método indirecto) - AGNÓSTICO DE PLAN DE CUENTAS.
+
+    Se arma por account_type: no hay ningún código de cuenta escrito acá. La
+    clasificación operación / inversión / financiamiento se deriva del tipo de
+    cada cuenta:
+
+      Operación      income, income_other, expense, expense_direct_cost,
+                     expense_depreciation + variación de capital de trabajo
+                     (asset_receivable, asset_current, liability_payable,
+                     liability_current)
+      Inversión      variación de asset_fixed / asset_non_current
+                     (se descuenta la depreciación para no contarla dos veces)
+      Financiamiento variación de liability_non_current + equity / equity_unaffected
+
+    CONVENCIÓN DE SIGNO: cada fila se expresa como ENTRADA/SALIDA DE CAJA.
+    Como la partida doble dice que la suma de movimientos de todas las cuentas
+    es cero, el movimiento de caja es MENOS la suma de los movimientos de las
+    cuentas no monetarias; por eso casi todas las expresiones llevan "-" delante
+    de bal[...] (un cargo a un activo fijo = salida, un abono a deuda = entrada).
+
+    CUADRE OBLIGATORIO: "Variación neta del efectivo" debe dar exactamente igual
+    a la variación de las cuentas asset_cash del período, y "Saldo final" igual
+    al saldo de esas cuentas. Si no cuadra, el reporte está mal.
+
+    Cuando el contador defina la clasificación fina, se reemplazan las filas de
+    operación/inversión/financiamiento por dominios sobre account.account.tag
+    sin tocar el resto del estado.
+-->
+<odoo noupdate="0">
+
+    <record id="report_efe" model="mis.report">
+        <field name="name">Estado de Flujos de Efectivo</field>
+        <field name="style_id" ref="style_report_base" />
+    </record>
+
+    <!-- ═══ Encabezado ═══ -->
+    <record id="kpi_efe_saldo_inicial" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">saldo_inicial</field>
+        <field name="description">Efectivo al inicio del período</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="sequence">10</field>
+    </record>
+    <record id="expr_efe_saldo_inicial" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_saldo_inicial" />
+        <field name="name">bali[('account_type', '=', 'asset_cash')][]</field>
+    </record>
+
+    <!-- ═══ A. OPERACIÓN ═══ -->
+    <record id="kpi_efe_title_op" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">title_operacion</field>
+        <field name="description">A. ACTIVIDADES DE OPERACIÓN</field>
+        <field name="type">str</field>
+        <field name="style_id" ref="style_section_title" />
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="kpi_efe_resultado" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">resultado_periodo</field>
+        <field name="description">Resultado del período</field>
+        <field name="type">num</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="expr_efe_resultado" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_resultado" />
+        <field name="name">-bal[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_direct_cost', 'expense_depreciation'))][]</field>
+    </record>
+
+    <record id="kpi_efe_depreciacion" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">depreciacion</field>
+        <field name="description">Más: depreciación y amortización (no monetario)</field>
+        <field name="type">num</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="expr_efe_depreciacion" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_depreciacion" />
+        <field name="name">bal[('account_type', '=', 'expense_depreciation')][]</field>
+    </record>
+
+    <record id="kpi_efe_var_cxc" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">var_cxc</field>
+        <field name="description">Variación de cuentas por cobrar</field>
+        <field name="type">num</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="expr_efe_var_cxc" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_var_cxc" />
+        <field name="name">-bal[('account_type', '=', 'asset_receivable')][]</field>
+    </record>
+
+    <record id="kpi_efe_var_activos" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">var_otros_activos</field>
+        <field name="description">Variación de inventarios y otros activos corrientes</field>
+        <field name="type">num</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="expr_efe_var_activos" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_var_activos" />
+        <field name="name">-bal[('account_type', '=', 'asset_current')][]</field>
+    </record>
+
+    <record id="kpi_efe_var_cxp" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">var_cxp</field>
+        <field name="description">Variación de cuentas por pagar</field>
+        <field name="type">num</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="expr_efe_var_cxp" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_var_cxp" />
+        <field name="name">-bal[('account_type', '=', 'liability_payable')][]</field>
+    </record>
+
+    <record id="kpi_efe_var_pasivos" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">var_otros_pasivos</field>
+        <field name="description">Variación de otros pasivos corrientes</field>
+        <field name="type">num</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="expr_efe_var_pasivos" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_var_pasivos" />
+        <field name="name">-bal[('account_type', '=', 'liability_current')][]</field>
+    </record>
+
+    <record id="kpi_efe_flujo_operacion" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">flujo_operacion</field>
+        <field name="description">Flujo neto de actividades de operación</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="sequence">90</field>
+    </record>
+    <record id="expr_efe_flujo_operacion" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_flujo_operacion" />
+        <field name="name">resultado_periodo + depreciacion + var_cxc + var_otros_activos + var_cxp + var_otros_pasivos</field>
+    </record>
+
+    <!-- ═══ B. INVERSIÓN ═══ -->
+    <record id="kpi_efe_title_inv" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">title_inversion</field>
+        <field name="description">B. ACTIVIDADES DE INVERSIÓN</field>
+        <field name="type">str</field>
+        <field name="style_id" ref="style_section_title" />
+        <field name="sequence">100</field>
+    </record>
+
+    <record id="kpi_efe_inversion" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">flujo_inversion</field>
+        <field name="description">Compras y ventas de activo fijo y no corriente</field>
+        <field name="type">num</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="expr_efe_inversion" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_inversion" />
+        <field name="name">-bal[('account_type', 'in', ('asset_fixed', 'asset_non_current'))][] - bal[('account_type', '=', 'expense_depreciation')][]</field>
+    </record>
+
+    <record id="kpi_efe_flujo_inversion" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">subtotal_inversion</field>
+        <field name="description">Flujo neto de actividades de inversión</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="sequence">120</field>
+    </record>
+    <record id="expr_efe_flujo_inversion" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_flujo_inversion" />
+        <field name="name">flujo_inversion</field>
+    </record>
+
+    <!-- ═══ C. FINANCIAMIENTO ═══ -->
+    <record id="kpi_efe_title_fin" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">title_financiamiento</field>
+        <field name="description">C. ACTIVIDADES DE FINANCIAMIENTO</field>
+        <field name="type">str</field>
+        <field name="style_id" ref="style_section_title" />
+        <field name="sequence">130</field>
+    </record>
+
+    <record id="kpi_efe_financiamiento" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">flujo_financiamiento</field>
+        <field name="description">Variación de deuda no corriente y de patrimonio</field>
+        <field name="type">num</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="expr_efe_financiamiento" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_financiamiento" />
+        <field name="name">-bal[('account_type', 'in', ('liability_non_current', 'equity', 'equity_unaffected'))][]</field>
+    </record>
+
+    <record id="kpi_efe_flujo_financiamiento" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">subtotal_financiamiento</field>
+        <field name="description">Flujo neto de actividades de financiamiento</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="sequence">150</field>
+    </record>
+    <record id="expr_efe_flujo_financiamiento" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_flujo_financiamiento" />
+        <field name="name">flujo_financiamiento</field>
+    </record>
+
+    <!-- ═══ Cierre ═══ -->
+    <record id="kpi_efe_variacion" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">variacion_efectivo</field>
+        <field name="description">Variación neta del efectivo</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_total" />
+        <field name="sequence">160</field>
+    </record>
+    <record id="expr_efe_variacion" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_variacion" />
+        <field name="name">flujo_operacion + subtotal_inversion + subtotal_financiamiento</field>
+    </record>
+
+    <record id="kpi_efe_saldo_final" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">saldo_final</field>
+        <field name="description">Efectivo al final del período</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_total" />
+        <field name="sequence">170</field>
+    </record>
+    <record id="expr_efe_saldo_final" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_saldo_final" />
+        <field name="name">saldo_inicial + variacion_efectivo</field>
+    </record>
+
+    <!-- Control: debe dar 0. Si no, el estado no cuadra contra caja. -->
+    <record id="kpi_efe_control" model="mis.report.kpi">
+        <field name="report_id" ref="report_efe" />
+        <field name="name">control_cuadre</field>
+        <field name="description">Control de cuadre (0 = el saldo final coincide con caja)</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_verificacion" />
+        <field name="sequence">180</field>
+    </record>
+    <record id="expr_efe_control" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_efe_control" />
+        <field name="name">saldo_final - bale[('account_type', '=', 'asset_cash')][]</field>
+    </record>
+
+</odoo>

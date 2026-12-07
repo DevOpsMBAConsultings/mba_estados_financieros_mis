@@ -308,3 +308,22 @@ mismo debe/haber y mismo saldo acumulado por cuenta.
   módulo ya no pisan el tema del cliente (verificado con dos `-u` seguidos).
 - La acción **"MBA: Sincronizar tema de reportes MIS con la marca"** sigue
   disponible para re-aplicarlo en lote o tras restaurar una base.
+
+## Estado de Flujos de Efectivo (19.0.1.0.16)
+
+Método indirecto, derivado por `account_type` (sin códigos de cuenta):
+
+| Bloque | Cuentas |
+|---|---|
+| Operación | resultado del período + depreciación + variación de CxC, activos corrientes, CxP y pasivos corrientes |
+| Inversión | variación de `asset_fixed` / `asset_non_current`, descontando la depreciación |
+| Financiamiento | variación de `liability_non_current`, `equity` y `equity_unaffected` |
+
+- Cada fila se expresa como **entrada/salida de caja** (de ahí los signos `-bal[...]`).
+- **Control de cuadre** incluido: fila que debe dar `0` cuando el saldo final coincide
+  con las cuentas `asset_cash`.
+- Validado con datos reales: efectivo inicial -166.570,40 + variación 100.515,69 =
+  -66.054,71, exactamente el saldo de caja por SQL, y control 0,00.
+- Pendiente acordado: cuando el contador clasifique las cuentas con etiquetas
+  (`account.account.tag`), las tres secciones se cambian a dominios por etiqueta
+  sin tocar el resto del estado.
