@@ -3,7 +3,7 @@
 
     <!-- ═══ Estado de Resultados - instancia mensual ═══ -->
     <record id="instance_estado_resultados" model="mis.report.instance">
-        <field name="name">Estado de Resultados - Mensual</field>
+        <field name="name">Pérdidas y ganancias - Mensual</field>
         <field name="report_id" ref="mis_template_financial_report.report_pl" />
         <field name="comparison_mode" eval="True" />
     </record>
@@ -38,7 +38,7 @@
 
     <!-- ═══ Balance General - instancia mensual ═══ -->
     <record id="instance_balance_general" model="mis.report.instance">
-        <field name="name">Balance General - Mensual</field>
+        <field name="name">Balance de situación - Mensual</field>
         <field name="report_id" ref="mis_template_financial_report.report_bs" />
         <field name="comparison_mode" eval="True" />
     </record>

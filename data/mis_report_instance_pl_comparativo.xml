@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo noupdate="0">
 
-    <!-- ═══ Estado de Resultados - Comparativo Mensual (2026) ═══ -->
+    <!-- ═══ Pérdidas y ganancias - Comparativo mensual (2026) ═══ -->
     <record id="instance_pl_comparativo_mensual" model="mis.report.instance">
-        <field name="name">Estado de Resultados - Comparativo Mensual</field>
+        <field name="name">Pérdidas y ganancias - Comparativo mensual</field>
         <field name="report_id" ref="report_pl_comparativo" />
         <field name="comparison_mode" eval="True" />
     </record>

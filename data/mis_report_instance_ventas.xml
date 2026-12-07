@@ -2,7 +2,7 @@
 <odoo noupdate="0">
 
     <record id="instance_estado_resultados_ventas" model="mis.report.instance">
-        <field name="name">Estado de Resultados de Ventas - Mensual</field>
+        <field name="name">Pérdidas y ganancias - Ventas (mensual)</field>
         <field name="report_id" ref="report_ventas" />
         <field name="comparison_mode" eval="True" />
     </record>

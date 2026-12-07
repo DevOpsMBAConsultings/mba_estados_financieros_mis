@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo noupdate="0">
 
-    <!-- ═══ Balance General - Comparativo Ejecutivo ═══ -->
+    <!-- ═══ Balance de situación - Comparativo Ejecutivo ═══ -->
     <record id="instance_bs_comparativo_ejecutivo" model="mis.report.instance">
-        <field name="name">Balance General - Comparativo</field>
+        <field name="name">Balance de situación - Comparativo</field>
         <field name="report_id" ref="report_bs_comparativo" />
         <field name="comparison_mode" eval="True" />
     </record>
