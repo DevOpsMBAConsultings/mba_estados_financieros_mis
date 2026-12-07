@@ -170,14 +170,14 @@
     <record id="kpi_re_netos" model="mis.report.kpi">
         <field name="report_id" ref="report_resumen_ejecutivo" />
         <field name="name">activos_netos</field>
-        <field name="description">Activos netos (CxC + CxP + efectivo)</field>
+        <field name="description">Activos netos (CxC + CxP + efectivo + otros activos corrientes)</field>
         <field name="type">num</field>
         <field name="style_id" ref="style_subtotal" />
         <field name="sequence">150</field>
     </record>
     <record id="expr_re_netos" model="mis.report.kpi.expression">
         <field name="kpi_id" ref="kpi_re_netos" />
-        <field name="name">pendientes_cobro + por_pagar + saldo_efectivo</field>
+        <field name="name">pendientes_cobro + por_pagar + saldo_efectivo + bal[('account_type', '=', 'asset_current')][]</field>
     </record>
 
     <record id="kpi_re_pronostico" model="mis.report.kpi">
@@ -237,13 +237,25 @@
     <record id="kpi_re_dias_pago" model="mis.report.kpi">
         <field name="report_id" ref="report_resumen_ejecutivo" />
         <field name="name">dias_pago</field>
-        <field name="description">Días promedio de pago</field>
+        <field name="description">Días promedio de pago (sobre compras y gastos)</field>
         <field name="type">num</field>
         <field name="sequence">200</field>
     </record>
     <record id="expr_re_dias_pago" model="mis.report.kpi.expression">
         <field name="kpi_id" ref="kpi_re_dias_pago" />
-        <field name="name">-por_pagar / (ingresos + 0.0001) * 365</field>
+        <field name="name">-por_pagar / (gastos + costo_directo + 0.0001) * 365</field>
+    </record>
+
+    <record id="kpi_re_circulante" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">circulante</field>
+        <field name="description">Activos circulantes y pasivos</field>
+        <field name="type">num</field>
+        <field name="sequence">210</field>
+    </record>
+    <record id="expr_re_circulante" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_circulante" />
+        <field name="name">(saldo_efectivo + pendientes_cobro + bal[('account_type', '=', 'asset_current')][]) / (-por_pagar + 0.0001)</field>
     </record>
 
 </odoo>
