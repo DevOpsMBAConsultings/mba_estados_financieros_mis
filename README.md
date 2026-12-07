@@ -295,3 +295,16 @@ Equivalente MIS Builder del *General Ledger* de Odoo Enterprise.
 
 Validado contra el reporte de Enterprise: mismas cuentas, mismo saldo inicial,
 mismo debe/haber y mismo saldo acumulado por cuenta.
+
+## Tema de marca automático (19.0.1.0.15)
+
+- Al cambiar **Ajustes → Compañías → Diseño del documento → Color de marca**
+  (`res.company.primary_color`), `res.company.write()` repinta los estilos de los
+  reportes MIS sin pasos manuales.
+- `MBA - Total` toma el color de marca con texto de contraste calculado por
+  luminancia; `MBA - Subtotal` y `MBA - Subtotal (indentado)` toman un tinte claro
+  del mismo color.
+- `data/mis_report_style.xml` ahora es `noupdate="1"`: las actualizaciones del
+  módulo ya no pisan el tema del cliente (verificado con dos `-u` seguidos).
+- La acción **"MBA: Sincronizar tema de reportes MIS con la marca"** sigue
+  disponible para re-aplicarlo en lote o tras restaurar una base.

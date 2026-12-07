@@ -1,6 +1,6 @@
 {
     'name': 'Estados Financieros MIS (MBA Consultings)',
-    'version': '19.0.1.0.13',
+    'version': '19.0.1.0.15',
     'category': 'Accounting/Reporting',
     'summary': 'Balance General, Estado de Resultados, Estado de Resultados '
                'de Ventas y Estado de Cambios en el Patrimonio sobre MIS '

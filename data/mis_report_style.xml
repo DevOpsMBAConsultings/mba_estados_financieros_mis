@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<odoo>
+<odoo noupdate="1">
 
     <record id="style_report_base" model="mis.report.style">
         <field name="name">MBA - Base (2 decimales)</field>

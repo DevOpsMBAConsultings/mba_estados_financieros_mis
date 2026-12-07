@@ -23,3 +23,11 @@ class ResCompany(models.Model):
         para múltiples empresas a la vez si se llama en lote."""
         for company in self:
             _apply_brand_theme(self.env, company=company)
+
+    def write(self, vals):
+        """Al cambiar el color de marca en Ajustes > Compañía, replica el
+        tema en los estilos de los reportes MIS sin pasos manuales."""
+        res = super().write(vals)
+        if "primary_color" in vals:
+            self.action_resync_brand_theme()
+        return res
