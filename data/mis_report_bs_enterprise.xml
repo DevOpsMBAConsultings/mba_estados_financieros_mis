@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Balance de situación con la MISMA estructura que Odoo Enterprise:
+    ACTIVOS / PASIVOS / CAPITAL / PASIVOS + CAPITAL, agrupado por account_type
+    (sin códigos de cuenta), con las filas de "Ganancias sin asignar" y
+    "Ganancias acumuladas" que usa el reporte nativo.
+
+    Saldos a la fecha del período (bale). Los números coinciden con Enterprise:
+    242.101,54 / 313.145,13 / -71.043,59 / 242.101,54.
+-->
+<odoo noupdate="0">
+
+    <record id="report_bs_enterprise" model="mis.report">
+        <field name="name">Balance de situación (Enterprise)</field>
+        <field name="style_id" ref="style_report_base" />
+    </record>
+
+    <!-- ═══ ACTIVOS ═══ -->
+    <record id="kpi_bse_title_activos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">title_activos</field>
+        <field name="description">ACTIVOS</field>
+        <field name="type">str</field>
+        <field name="style_id" ref="style_group_header" />
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="kpi_bse_activos_circulantes" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">activos_circulantes</field>
+        <field name="description">Activos circulantes</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_group_header" />
+        <field name="sequence">20</field>
+    </record>
+    <record id="expr_bse_activos_circulantes" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_activos_circulantes" />
+        <field name="name">cuentas_efectivo + pendientes_cobro + otros_circulantes + prepagos</field>
+    </record>
+
+    <record id="kpi_bse_efectivo" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">cuentas_efectivo</field>
+        <field name="description">Cuentas bancarias y en efectivo</field>
+        <field name="type">num</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="expr_bse_efectivo" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_efectivo" />
+        <field name="name">bale[('account_type', '=', 'asset_cash')][]</field>
+    </record>
+
+    <record id="kpi_bse_cxc" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">pendientes_cobro</field>
+        <field name="description">Pendientes de cobro</field>
+        <field name="type">num</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="expr_bse_cxc" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_cxc" />
+        <field name="name">bale[('account_type', '=', 'asset_receivable')][]</field>
+    </record>
+
+    <record id="kpi_bse_otros_circulantes" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">otros_circulantes</field>
+        <field name="description">Activos circulantes</field>
+        <field name="type">num</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="expr_bse_otros_circulantes" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_otros_circulantes" />
+        <field name="name">bale[('account_type', '=', 'asset_current')][]</field>
+    </record>
+
+    <record id="kpi_bse_prepagos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">prepagos</field>
+        <field name="description">Pre-pagos</field>
+        <field name="type">num</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="expr_bse_prepagos" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_prepagos" />
+        <field name="name">bale[('account_type', '=', 'asset_prepayments')][]</field>
+    </record>
+
+    <record id="kpi_bse_fijos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">activos_fijos</field>
+        <field name="description">Activos fijos extra</field>
+        <field name="type">num</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="expr_bse_fijos" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_fijos" />
+        <field name="name">bale[('account_type', '=', 'asset_fixed')][]</field>
+    </record>
+
+    <record id="kpi_bse_no_corrientes" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">activos_no_corrientes</field>
+        <field name="description">Activos no-circulantes extras</field>
+        <field name="type">num</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="expr_bse_no_corrientes" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_no_corrientes" />
+        <field name="name">bale[('account_type', '=', 'asset_non_current')][]</field>
+    </record>
+
+    <record id="kpi_bse_total_activos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">total_activos</field>
+        <field name="description">TOTAL ACTIVOS</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_total" />
+        <field name="sequence">90</field>
+    </record>
+    <record id="expr_bse_total_activos" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_total_activos" />
+        <field name="name">activos_circulantes + activos_fijos + activos_no_corrientes</field>
+    </record>
+
+    <!-- ═══ PASIVOS ═══ -->
+    <record id="kpi_bse_title_pasivos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">title_pasivos</field>
+        <field name="description">PASIVOS</field>
+        <field name="type">str</field>
+        <field name="style_id" ref="style_group_header" />
+        <field name="sequence">100</field>
+    </record>
+
+    <record id="kpi_bse_pasivo_circulante" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">pasivo_circulante</field>
+        <field name="description">Pasivo circulantes</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_group_header" />
+        <field name="sequence">110</field>
+    </record>
+    <record id="expr_bse_pasivo_circulante" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_pasivo_circulante" />
+        <field name="name">otros_pasivos_circulantes + por_pagar</field>
+    </record>
+
+    <record id="kpi_bse_otros_pasivos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">otros_pasivos_circulantes</field>
+        <field name="description">Pasivo circulantes</field>
+        <field name="type">num</field>
+        <field name="sequence">120</field>
+    </record>
+    <record id="expr_bse_otros_pasivos" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_otros_pasivos" />
+        <field name="name">-bale[('account_type', '=', 'liability_current')][]</field>
+    </record>
+
+    <record id="kpi_bse_por_pagar" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">por_pagar</field>
+        <field name="description">Por pagar</field>
+        <field name="type">num</field>
+        <field name="sequence">130</field>
+    </record>
+    <record id="expr_bse_por_pagar" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_por_pagar" />
+        <field name="name">-bale[('account_type', '=', 'liability_payable')][]</field>
+    </record>
+
+    <record id="kpi_bse_pasivos_no_corrientes" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">pasivos_no_corrientes</field>
+        <field name="description">Pasivos no-circulantes extras</field>
+        <field name="type">num</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="expr_bse_pasivos_no_corrientes" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_pasivos_no_corrientes" />
+        <field name="name">-bale[('account_type', '=', 'liability_non_current')][]</field>
+    </record>
+
+    <record id="kpi_bse_total_pasivos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">total_pasivos</field>
+        <field name="description">TOTAL PASIVOS</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_total" />
+        <field name="sequence">150</field>
+    </record>
+    <record id="expr_bse_total_pasivos" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_total_pasivos" />
+        <field name="name">pasivo_circulante + pasivos_no_corrientes</field>
+    </record>
+
+    <!-- ═══ CAPITAL ═══ -->
+    <record id="kpi_bse_title_capital" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">title_capital</field>
+        <field name="description">CAPITAL</field>
+        <field name="type">str</field>
+        <field name="style_id" ref="style_group_header" />
+        <field name="sequence">160</field>
+    </record>
+
+    <record id="kpi_bse_ganancias_sin_asignar" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">ganancias_sin_asignar</field>
+        <field name="description">Ganancias sin asignar</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_group_header" />
+        <field name="sequence">170</field>
+    </record>
+    <record id="expr_bse_ganancias_sin_asignar" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_ganancias_sin_asignar" />
+        <field name="name">ganancia_anio_curso + ganancia_anios_anteriores</field>
+    </record>
+
+    <record id="kpi_bse_ganancia_anio" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">ganancia_anio_curso</field>
+        <field name="description">Ganancias no asignadas del año en curso</field>
+        <field name="type">num</field>
+        <field name="sequence">180</field>
+    </record>
+    <record id="expr_bse_ganancia_anio" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_ganancia_anio" />
+        <field name="name">-bal[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_direct_cost', 'expense_depreciation'))][]</field>
+    </record>
+
+    <record id="kpi_bse_ganancia_anterior" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">ganancia_anios_anteriores</field>
+        <field name="description">Ganancias no asignadas de años anteriores</field>
+        <field name="type">num</field>
+        <field name="sequence">190</field>
+    </record>
+    <record id="expr_bse_ganancia_anterior" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_ganancia_anterior" />
+        <field name="name">-balu[('account_type', 'in', ('income', 'income_other', 'expense', 'expense_direct_cost', 'expense_depreciation'))][]</field>
+    </record>
+
+    <record id="kpi_bse_ganancias_acumuladas" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">ganancias_acumuladas</field>
+        <field name="description">Ganancias acumuladas</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_group_header" />
+        <field name="sequence">200</field>
+    </record>
+    <record id="expr_bse_ganancias_acumuladas" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_ganancias_acumuladas" />
+        <field name="name">ganancias_anio_equity + ganancias_retenidas</field>
+    </record>
+
+    <record id="kpi_bse_ganancias_anio_equity" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">ganancias_anio_equity</field>
+        <field name="description">Ganancias acumuladas del año en curso</field>
+        <field name="type">num</field>
+        <field name="sequence">210</field>
+    </record>
+    <record id="expr_bse_ganancias_anio_equity" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_ganancias_anio_equity" />
+        <field name="name">-bal[('account_type', '=', 'equity_unaffected')][]</field>
+    </record>
+
+    <record id="kpi_bse_ganancias_retenidas" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">ganancias_retenidas</field>
+        <field name="description">Ganancias retenidas de años anteriores</field>
+        <field name="type">num</field>
+        <field name="sequence">220</field>
+    </record>
+    <record id="expr_bse_ganancias_retenidas" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_ganancias_retenidas" />
+        <field name="name">-bale[('account_type', '=', 'equity')][]</field>
+    </record>
+
+    <record id="kpi_bse_total_capital" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">total_capital</field>
+        <field name="description">TOTAL CAPITAL</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_total" />
+        <field name="sequence">230</field>
+    </record>
+    <record id="expr_bse_total_capital" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_total_capital" />
+        <field name="name">ganancias_sin_asignar + ganancias_acumuladas</field>
+    </record>
+
+    <record id="kpi_bse_pasivo_capital" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">pasivo_mas_capital</field>
+        <field name="description">PASIVOS + CAPITAL</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_total" />
+        <field name="sequence">240</field>
+    </record>
+    <record id="expr_bse_pasivo_capital" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_pasivo_capital" />
+        <field name="name">total_pasivos + total_capital</field>
+    </record>
+
+    <!-- Control: debe dar 0 -->
+    <record id="kpi_bse_control" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_enterprise" />
+        <field name="name">control_cuadre</field>
+        <field name="description">Control (0 = activos = pasivo + capital)</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_verificacion" />
+        <field name="sequence">250</field>
+    </record>
+    <record id="expr_bse_control" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bse_control" />
+        <field name="name">total_activos - pasivo_mas_capital</field>
+    </record>
+
+</odoo>
