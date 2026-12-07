@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Resumen ejecutivo - equivalente MIS del "Executive Summary" de Enterprise.
+    Agnóstico de plan de cuentas: todo por account_type.
+
+    Bloques: Efectivo · Rentabilidad · Balance de situación · Rendimiento · Cargo.
+    Los cocientes llevan un épsilon en el denominador para no romper cuando una
+    cuenta da cero (MIS evalúa la expresión tal cual).
+-->
+<odoo noupdate="0">
+
+    <record id="report_resumen_ejecutivo" model="mis.report">
+        <field name="name">Resumen ejecutivo</field>
+        <field name="style_id" ref="style_report_base" />
+    </record>
+
+    <!-- ═══ EFECTIVO ═══ -->
+    <record id="kpi_re_title_efectivo" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">title_efectivo</field>
+        <field name="description">Efectivo</field>
+        <field name="type">str</field>
+        <field name="style_id" ref="style_section_title" />
+        <field name="sequence">10</field>
+    </record>
+    <record id="kpi_re_recepcion" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">recepcion_efectivo</field>
+        <field name="description">Recepción de efectivo</field>
+        <field name="type">num</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="expr_re_recepcion" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_recepcion" />
+        <field name="name">deb[('account_type', '=', 'asset_cash')][]</field>
+    </record>
+    <record id="kpi_re_gastado" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">efectivo_gastado</field>
+        <field name="description">Efectivo gastado</field>
+        <field name="type">num</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="expr_re_gastado" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_gastado" />
+        <field name="name">-crd[('account_type', '=', 'asset_cash')][]</field>
+    </record>
+    <record id="kpi_re_superavit" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">superavit_efectivo</field>
+        <field name="description">Superávit de efectivo</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="sequence">40</field>
+    </record>
+    <record id="expr_re_superavit" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_superavit" />
+        <field name="name">recepcion_efectivo + efectivo_gastado</field>
+    </record>
+    <record id="kpi_re_saldo" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">saldo_efectivo</field>
+        <field name="description">Saldo de caja y bancos al cierre</field>
+        <field name="type">num</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="expr_re_saldo" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_saldo" />
+        <field name="name">bale[('account_type', '=', 'asset_cash')][]</field>
+    </record>
+
+    <!-- ═══ RENTABILIDAD ═══ -->
+    <record id="kpi_re_title_rent" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">title_rentabilidad</field>
+        <field name="description">Rentabilidad</field>
+        <field name="type">str</field>
+        <field name="style_id" ref="style_section_title" />
+        <field name="sequence">60</field>
+    </record>
+    <record id="kpi_re_ingresos" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">ingresos</field>
+        <field name="description">Ingreso</field>
+        <field name="type">num</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="expr_re_ingresos" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_ingresos" />
+        <field name="name">-bal[('account_type', 'in', ('income', 'income_other'))][]</field>
+    </record>
+    <record id="kpi_re_costo" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">costo_directo</field>
+        <field name="description">Coste directo de las ventas</field>
+        <field name="type">num</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="expr_re_costo" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_costo" />
+        <field name="name">bal[('account_type', '=', 'expense_direct_cost')][]</field>
+    </record>
+    <record id="kpi_re_bruta" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">ganancia_bruta</field>
+        <field name="description">Ganancia bruta</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="sequence">90</field>
+    </record>
+    <record id="expr_re_bruta" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_bruta" />
+        <field name="name">ingresos - costo_directo</field>
+    </record>
+    <record id="kpi_re_gastos" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">gastos</field>
+        <field name="description">Gastos</field>
+        <field name="type">num</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="expr_re_gastos" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_gastos" />
+        <field name="name">bal[('account_type', 'in', ('expense', 'expense_depreciation'))][]</field>
+    </record>
+    <record id="kpi_re_neta" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">ganancia_neta</field>
+        <field name="description">Ganancias netas</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_total" />
+        <field name="sequence">110</field>
+    </record>
+    <record id="expr_re_neta" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_neta" />
+        <field name="name">ganancia_bruta - gastos</field>
+    </record>
+
+    <!-- ═══ BALANCE ═══ -->
+    <record id="kpi_re_title_balance" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">title_balance</field>
+        <field name="description">Balance de situación</field>
+        <field name="type">str</field>
+        <field name="style_id" ref="style_section_title" />
+        <field name="sequence">120</field>
+    </record>
+    <record id="kpi_re_cxc" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">pendientes_cobro</field>
+        <field name="description">Pendientes de cobro</field>
+        <field name="type">num</field>
+        <field name="sequence">130</field>
+    </record>
+    <record id="expr_re_cxc" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_cxc" />
+        <field name="name">bale[('account_type', '=', 'asset_receivable')][]</field>
+    </record>
+    <record id="kpi_re_cxp" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">por_pagar</field>
+        <field name="description">Por pagar</field>
+        <field name="type">num</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="expr_re_cxp" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_cxp" />
+        <field name="name">bale[('account_type', '=', 'liability_payable')][]</field>
+    </record>
+    <record id="kpi_re_netos" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">activos_netos</field>
+        <field name="description">Activos netos (CxC + CxP)</field>
+        <field name="type">num</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="sequence">150</field>
+    </record>
+    <record id="expr_re_netos" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_netos" />
+        <field name="name">pendientes_cobro + por_pagar</field>
+    </record>
+
+    <!-- ═══ RENDIMIENTO ═══ -->
+    <record id="kpi_re_title_rend" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">title_rendimiento</field>
+        <field name="description">Rendimiento</field>
+        <field name="type">str</field>
+        <field name="style_id" ref="style_section_title" />
+        <field name="sequence">160</field>
+    </record>
+    <record id="kpi_re_margen_bruto" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">margen_bruto</field>
+        <field name="description">Margen bruto (ganancia bruta / ingreso)</field>
+        <field name="type">pct</field>
+        <field name="sequence">170</field>
+    </record>
+    <record id="expr_re_margen_bruto" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_margen_bruto" />
+        <field name="name">ganancia_bruta / (ingresos + 0.0001)</field>
+    </record>
+    <record id="kpi_re_margen_neto" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">margen_neto</field>
+        <field name="description">Margen neto (ganancia neta / ingreso)</field>
+        <field name="type">pct</field>
+        <field name="sequence">180</field>
+    </record>
+    <record id="expr_re_margen_neto" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_margen_neto" />
+        <field name="name">ganancia_neta / (ingresos + 0.0001)</field>
+    </record>
+    <record id="kpi_re_dias_cobro" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">dias_cobro</field>
+        <field name="description">Días promedio de cobro</field>
+        <field name="type">num</field>
+        <field name="sequence">190</field>
+    </record>
+    <record id="expr_re_dias_cobro" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_dias_cobro" />
+        <field name="name">pendientes_cobro / (ingresos + 0.0001) * 365</field>
+    </record>
+    <record id="kpi_re_dias_pago" model="mis.report.kpi">
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+        <field name="name">dias_pago</field>
+        <field name="description">Días promedio de pago</field>
+        <field name="type">num</field>
+        <field name="sequence">200</field>
+    </record>
+    <record id="expr_re_dias_pago" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_re_dias_pago" />
+        <field name="name">-por_pagar / (ingresos + 0.0001) * 365</field>
+    </record>
+
+</odoo>

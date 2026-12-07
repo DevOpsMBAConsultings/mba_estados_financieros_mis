@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="0">
+    <record id="instance_resumen_ejecutivo" model="mis.report.instance">
+        <field name="name">Resumen ejecutivo</field>
+        <field name="report_id" ref="report_resumen_ejecutivo" />
+    </record>
+    <record id="instance_re_periodo" model="mis.report.instance.period">
+        <field name="name">A la fecha</field>
+        <field name="report_instance_id" ref="instance_resumen_ejecutivo" />
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">y</field>
+        <field name="offset">0</field>
+        <field name="sequence">10</field>
+    </record>
+</odoo>
