@@ -280,3 +280,18 @@ antes de tiempo. Por eso:
   escala numérico, no un tipo de línea); y dos expresiones usaban listas
   anidadas dentro de corchetes, que el parser de MIS Builder no soporta.
 - **18.0.1.0.0** — Versión inicial.
+
+## Libro mayor por cuenta (19.0.1.0.13)
+
+Equivalente MIS Builder del *General Ledger* de Odoo Enterprise.
+
+- Una fila por cuenta (`auto_expand_accounts`), columnas **Saldo inicial / Debe /
+  Haber / Saldo** del período (instancia "Libro mayor", año relativo a la fecha).
+- Clic en cualquier celda → drill-down nativo a los apuntes (`account.move.line`).
+- Fila **Resultado acumulado (cierre pendiente)** con el resultado no distribuido
+  (`balu`), para que el total cuadre contra la contabilidad.
+- No reemplaza al Libro mayor de `account_financial_report`: ese sigue siendo el
+  listado asiento por asiento con saldo acumulado.
+
+Validado contra el reporte de Enterprise: mismas cuentas, mismo saldo inicial,
+mismo debe/haber y mismo saldo acumulado por cuenta.

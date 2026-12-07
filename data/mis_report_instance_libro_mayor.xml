@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="0">
+
+    <!-- ═══ Libro mayor ═══ -->
+    <record id="instance_libro_mayor" model="mis.report.instance">
+        <field name="name">Libro mayor</field>
+        <field name="report_id" ref="report_libro_mayor" />
+    </record>
+
+    <record id="instance_lm_periodo_ano" model="mis.report.instance.period">
+        <field name="name">A la fecha</field>
+        <field name="report_instance_id" ref="instance_libro_mayor" />
+        <field name="source">actuals</field>
+        <field name="mode">relative</field>
+        <field name="type">y</field>
+        <field name="offset">0</field>
+        <field name="sequence">10</field>
+    </record>
+
+</odoo>

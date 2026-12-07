@@ -1,6 +1,6 @@
 {
     'name': 'Estados Financieros MIS (MBA Consultings)',
-    'version': '19.0.1.0.12',
+    'version': '19.0.1.0.13',
     'category': 'Accounting/Reporting',
     'summary': 'Balance General, Estado de Resultados, Estado de Resultados '
                'de Ventas y Estado de Cambios en el Patrimonio sobre MIS '
@@ -61,6 +61,8 @@ cuentas.
         'data/mis_report_patrimonio.xml',
         'data/mis_report_bs_comparativo.xml',
         'data/mis_report_instance_bs_comparativo.xml',
+        'data/mis_report_libro_mayor.xml',
+        'data/mis_report_instance_libro_mayor.xml',
         'data/mis_report_pl_comparativo.xml',
         'data/mis_report_instance_pl_comparativo.xml',
         'data/mis_report_instance_pl_bs.xml',
