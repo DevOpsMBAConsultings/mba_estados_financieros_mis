@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Balance General (Formato Ejecutivo) - Fiel a la plantilla de presentación.
+
+    Estructura exacta:
+      A C T I V O S
+        - ACTIVOS CORRIENTES (Detalle) -> TOTAL DE ACTIVOS CORRIENTES
+        - ACTIVOS FIJOS (Detalle) -> TOTAL DE ACTIVOS FIJOS
+        - OTROS ACTIVOS (Detalle) -> TOTAL DE OTROS ACTIVOS
+        - TOTAL DE ACTIVOS (Cierre)
+      P A S I V O S   Y   C A P I T A L
+        - PASIVOS CORRIENTES (Detalle) -> TOTAL DE PASIVOS CORRIENTES
+        - PASIVOS A LARGO PLAZO (Detalle) -> TOTAL PASIVOS A LARGO PLAZO
+        - TOTAL DE PASIVOS (Subtotal)
+        - CAPITAL (Detalle + Ganancia/Pérdida Neta) -> TOTAL DE CAPITAL
+        - TOTAL DE PASIVOS Y CAPITAL (Cierre)
+-->
+<odoo noupdate="0">
+
+    <record id="report_bs_comparativo" model="mis.report">
+        <field name="name">Balance General</field>
+        <field name="style_id" ref="style_report_base" />
+    </record>
+
+    <record id="subreport_pl_for_bs_comp" model="mis.report.subreport">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="subreport_id" ref="mis_template_financial_report.report_pl" />
+        <field name="name">subreport_pl</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- ═══ 1. A C T I V O S                                           ═══ -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <record id="kpi_bs_title_activos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">title_activos</field>
+        <field name="description">A C T I V O S</field>
+        <field name="style_id" ref="style_section_title" />
+        <field name="type">str</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <!-- 1.1 ACTIVOS CORRIENTES -->
+    <record id="kpi_bs_activos_corrientes_detail" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">activos_corrientes_detail</field>
+        <field name="description">ACTIVOS CORRIENTES</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="style_detail_indent" />
+        <field name="style_id" ref="style_group_header" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="kpi_bs_activos_corrientes_detail_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_activos_corrientes_detail" />
+        <field name="name">bale[('account_type', 'in', ('asset_cash', 'asset_current', 'asset_receivable'))][]</field>
+    </record>
+
+    <record id="kpi_bs_total_activos_corrientes" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">total_activos_corrientes</field>
+        <field name="description">TOTAL DE ACTIVOS CORRIENTES</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">25</field>
+    </record>
+    <record id="kpi_bs_total_activos_corrientes_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_total_activos_corrientes" />
+        <field name="name">activos_corrientes_detail</field>
+    </record>
+
+    <!-- 1.2 ACTIVOS FIJOS -->
+    <record id="kpi_bs_activos_fijos_detail" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">activos_fijos_detail</field>
+        <field name="description">ACTIVOS FIJOS</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="style_detail_indent" />
+        <field name="style_id" ref="style_group_header" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="kpi_bs_activos_fijos_detail_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_activos_fijos_detail" />
+        <field name="name">bale[('account_type', '=', 'asset_fixed')][]</field>
+    </record>
+
+    <record id="kpi_bs_total_activos_fijos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">total_activos_fijos</field>
+        <field name="description">TOTAL DE ACTIVOS FIJOS</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">35</field>
+    </record>
+    <record id="kpi_bs_total_activos_fijos_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_total_activos_fijos" />
+        <field name="name">activos_fijos_detail</field>
+    </record>
+
+    <!-- 1.3 OTROS ACTIVOS -->
+    <record id="kpi_bs_otros_activos_detail" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">otros_activos_detail</field>
+        <field name="description">OTROS ACTIVOS</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="style_detail_indent" />
+        <field name="style_id" ref="style_group_header" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="kpi_bs_otros_activos_detail_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_otros_activos_detail" />
+        <field name="name">bale[('account_type', '=', 'asset_non_current')][]</field>
+    </record>
+
+    <record id="kpi_bs_total_otros_activos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">total_otros_activos</field>
+        <field name="description">TOTAL DE OTROS ACTIVOS</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">45</field>
+    </record>
+    <record id="kpi_bs_total_otros_activos_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_total_otros_activos" />
+        <field name="name">otros_activos_detail</field>
+    </record>
+
+    <!-- 1.4 TOTAL DE ACTIVOS -->
+    <record id="kpi_bs_total_activos_cierre" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">total_activos</field>
+        <field name="description">TOTAL DE ACTIVOS</field>
+        <field name="style_id" ref="style_total" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="kpi_bs_total_activos_cierre_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_total_activos_cierre" />
+        <field name="name">total_activos_corrientes + total_activos_fijos + total_otros_activos</field>
+    </record>
+
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- ═══ 2. P A S I V O S   Y   C A P I T A L                       ═══ -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <record id="kpi_bs_title_pasivos" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">title_pasivos_capital</field>
+        <field name="description">P A S I V O S   Y   C A P I T A L</field>
+        <field name="style_id" ref="style_section_title" />
+        <field name="type">str</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <!-- 2.1 PASIVOS CORRIENTES -->
+    <record id="kpi_bs_pasivos_corrientes_detail" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">pasivos_corrientes_detail</field>
+        <field name="description">PASIVOS CORRIENTES</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="style_detail_indent" />
+        <field name="style_id" ref="style_group_header" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="kpi_bs_pasivos_corrientes_detail_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_pasivos_corrientes_detail" />
+        <field name="name">-bale[('account_type', 'in', ('liability_payable', 'liability_current'))][]</field>
+    </record>
+
+    <record id="kpi_bs_total_pasivos_corrientes" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">total_pasivos_corrientes</field>
+        <field name="description">TOTAL DE PASIVOS CORRIENTES</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">75</field>
+    </record>
+    <record id="kpi_bs_total_pasivos_corrientes_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_total_pasivos_corrientes" />
+        <field name="name">pasivos_corrientes_detail</field>
+    </record>
+
+    <!-- 2.2 PASIVOS A LARGO PLAZO -->
+    <record id="kpi_bs_pasivos_lp_detail" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">pasivos_lp_detail</field>
+        <field name="description">PASIVOS A LARGO PLAZO</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="style_detail_indent" />
+        <field name="style_id" ref="style_group_header" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="kpi_bs_pasivos_lp_detail_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_pasivos_lp_detail" />
+        <field name="name">-bale[('account_type', '=', 'liability_non_current')][]</field>
+    </record>
+
+    <record id="kpi_bs_total_pasivos_lp" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">total_pasivos_lp</field>
+        <field name="description">TOTAL PASIVOS A LARGO PLAZO</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">85</field>
+    </record>
+    <record id="kpi_bs_total_pasivos_lp_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_total_pasivos_lp" />
+        <field name="name">pasivos_lp_detail</field>
+    </record>
+
+    <!-- 2.3 TOTAL DE PASIVOS -->
+    <record id="kpi_bs_total_pasivos_sum" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">total_pasivos</field>
+        <field name="description">TOTAL DE PASIVOS</field>
+        <field name="style_id" ref="style_total" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">90</field>
+    </record>
+    <record id="kpi_bs_total_pasivos_sum_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_total_pasivos_sum" />
+        <field name="name">total_pasivos_corrientes + total_pasivos_lp</field>
+    </record>
+
+    <!-- 2.4 CAPITAL -->
+    <record id="kpi_bs_capital_detail" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">capital_detail</field>
+        <field name="description">CAPITAL</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="style_detail_indent" />
+        <field name="style_id" ref="style_group_header" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="kpi_bs_capital_detail_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_capital_detail" />
+        <field name="name">-bale[('account_type', 'in', ('equity', 'equity_unaffected'))][]</field>
+    </record>
+
+    <record id="kpi_bs_ganancia_neta_pl" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">ganancia_neta_periodo</field>
+        <field name="description">GANANCIA NETA/(PÉRDIDA NETA)</field>
+        <field name="style_id" ref="style_detail_indent" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">105</field>
+    </record>
+    <record id="kpi_bs_ganancia_neta_pl_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_ganancia_neta_pl" />
+        <field name="name">subreport_pl.pl_to_report - balp[('account_type', '=', 'equity_unaffected')][]</field>
+    </record>
+
+    <record id="kpi_bs_total_capital_sum" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">total_capital</field>
+        <field name="description">TOTAL DE CAPITAL</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="kpi_bs_total_capital_sum_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_total_capital_sum" />
+        <field name="name">capital_detail + ganancia_neta_periodo</field>
+    </record>
+
+    <!-- 2.5 TOTAL DE PASIVOS Y CAPITAL -->
+    <record id="kpi_bs_total_pasivos_capital_cierre" model="mis.report.kpi">
+        <field name="report_id" ref="report_bs_comparativo" />
+        <field name="name">total_pasivos_y_capital</field>
+        <field name="description">TOTAL DE PASIVOS Y CAPITAL</field>
+        <field name="style_id" ref="style_total" />
+        <field name="type">num</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">120</field>
+    </record>
+    <record id="kpi_bs_total_pasivos_capital_cierre_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bs_total_pasivos_capital_cierre" />
+        <field name="name">total_pasivos + total_capital</field>
+    </record>
+
+</odoo>

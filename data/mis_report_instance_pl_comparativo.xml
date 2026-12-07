@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="0">
+
+    <!-- ═══ Estado de Resultados - Comparativo Mensual (2026) ═══ -->
+    <record id="instance_pl_comparativo_mensual" model="mis.report.instance">
+        <field name="name">Estado de Resultados - Comparativo Mensual</field>
+        <field name="report_id" ref="report_pl_comparativo" />
+        <field name="comparison_mode" eval="True" />
+    </record>
+
+    <!-- Columnas mensuales fijas 2026 -->
+    <record id="instance_pl_comp_m01" model="mis.report.instance.period">
+        <field name="name">Enero</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-01-01</field>
+        <field name="manual_date_to">2026-01-31</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="instance_pl_comp_m02" model="mis.report.instance.period">
+        <field name="name">Febrero</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-02-01</field>
+        <field name="manual_date_to">2026-02-28</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="instance_pl_comp_m03" model="mis.report.instance.period">
+        <field name="name">Marzo</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-03-01</field>
+        <field name="manual_date_to">2026-03-31</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="instance_pl_comp_m04" model="mis.report.instance.period">
+        <field name="name">Abril</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-04-01</field>
+        <field name="manual_date_to">2026-04-30</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="instance_pl_comp_m05" model="mis.report.instance.period">
+        <field name="name">Mayo</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-05-01</field>
+        <field name="manual_date_to">2026-05-31</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="instance_pl_comp_m06" model="mis.report.instance.period">
+        <field name="name">Junio</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-06-01</field>
+        <field name="manual_date_to">2026-06-30</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="instance_pl_comp_m07" model="mis.report.instance.period">
+        <field name="name">Julio</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-07-01</field>
+        <field name="manual_date_to">2026-07-31</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="instance_pl_comp_m08" model="mis.report.instance.period">
+        <field name="name">Agosto</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-08-01</field>
+        <field name="manual_date_to">2026-08-31</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="instance_pl_comp_m09" model="mis.report.instance.period">
+        <field name="name">Septiembre</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-09-01</field>
+        <field name="manual_date_to">2026-09-30</field>
+        <field name="sequence">90</field>
+    </record>
+    <record id="instance_pl_comp_m10" model="mis.report.instance.period">
+        <field name="name">Octubre</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-10-01</field>
+        <field name="manual_date_to">2026-10-31</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="instance_pl_comp_m11" model="mis.report.instance.period">
+        <field name="name">Noviembre</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-11-01</field>
+        <field name="manual_date_to">2026-11-30</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="instance_pl_comp_m12" model="mis.report.instance.period">
+        <field name="name">Diciembre</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-12-01</field>
+        <field name="manual_date_to">2026-12-31</field>
+        <field name="sequence">120</field>
+    </record>
+    <record id="instance_pl_comp_ytd" model="mis.report.instance.period">
+        <field name="name">Total 2026</field>
+        <field name="report_instance_id" ref="instance_pl_comparativo_mensual" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2026-01-01</field>
+        <field name="manual_date_to">2026-12-31</field>
+        <field name="sequence">130</field>
+    </record>
+
+</odoo>

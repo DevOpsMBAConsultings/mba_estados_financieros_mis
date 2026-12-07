@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Estado de Resultados (P&L / Comparativo) - AGNÓSTICO DE PLAN DE CUENTAS.
+
+    Estructura jerárquica con subtotales al pie de cada sección:
+      1. Revenues (Detalle de cuentas de ingreso)
+         - Total Revenues (Subtotal al pie)
+      2. Cost of Sales (Detalle de cuentas de costos directos)
+         - Total Cost of Sales (Subtotal al pie)
+      3. Gross Profit / Margen Bruto (Corte intermedio)
+      4. Expenses (Detalle de cuentas de gastos operativos/admin)
+         - Total Expenses (Subtotal al pie, antes de la utilidad)
+      5. Net Income / Utilidad Neta
+-->
+<odoo noupdate="0">
+
+    <record id="report_pl_comparativo" model="mis.report">
+        <field name="name">Estado de Resultados (P&amp;L)</field>
+        <field name="style_id" ref="style_report_base" />
+    </record>
+
+    <!-- ═══ 1. REVENUES / INGRESOS ═══ -->
+    <record id="kpi_pl_comp_revenues_detail" model="mis.report.kpi">
+        <field name="report_id" ref="report_pl_comparativo" />
+        <field name="name">revenues_detail</field>
+        <field name="description">Revenues</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="style_detail_indent" />
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="kpi_pl_comp_revenues_detail_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_pl_comp_revenues_detail" />
+        <field name="name">-balp[('account_type', 'like', 'income%')][]</field>
+    </record>
+
+    <record id="kpi_pl_comp_total_revenues" model="mis.report.kpi">
+        <field name="report_id" ref="report_pl_comparativo" />
+        <field name="name">total_revenues</field>
+        <field name="description">Total Revenues</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">15</field>
+    </record>
+    <record id="kpi_pl_comp_total_revenues_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_pl_comp_total_revenues" />
+        <field name="name">revenues_detail</field>
+    </record>
+
+    <!-- ═══ 2. COST OF SALES / COSTO DE VENTAS ═══ -->
+    <record id="kpi_pl_comp_cost_detail" model="mis.report.kpi">
+        <field name="report_id" ref="report_pl_comparativo" />
+        <field name="name">cost_of_sales_detail</field>
+        <field name="description">Cost of Sales</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="style_detail_indent" />
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="kpi_pl_comp_cost_detail_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_pl_comp_cost_detail" />
+        <field name="name">balp[('account_type', '=', 'expense_direct_cost')][]</field>
+    </record>
+
+    <record id="kpi_pl_comp_total_cost_of_sales" model="mis.report.kpi">
+        <field name="report_id" ref="report_pl_comparativo" />
+        <field name="name">total_cost_of_sales</field>
+        <field name="description">Total Cost of Sales</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">25</field>
+    </record>
+    <record id="kpi_pl_comp_total_cost_of_sales_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_pl_comp_total_cost_of_sales" />
+        <field name="name">cost_of_sales_detail</field>
+    </record>
+
+    <!-- ═══ 3. GROSS PROFIT / MARGEN BRUTO ═══ -->
+    <record id="kpi_pl_comp_gross_profit" model="mis.report.kpi">
+        <field name="report_id" ref="report_pl_comparativo" />
+        <field name="name">gross_profit</field>
+        <field name="description">Gross Profit</field>
+        <field name="style_id" ref="style_total" />
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="kpi_pl_comp_gross_profit_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_pl_comp_gross_profit" />
+        <field name="name">total_revenues - total_cost_of_sales</field>
+    </record>
+
+    <!-- ═══ 4. EXPENSES / GASTOS OPERATIVOS Y ADMINISTRATIVOS ═══ -->
+    <record id="kpi_pl_comp_expenses_detail" model="mis.report.kpi">
+        <field name="report_id" ref="report_pl_comparativo" />
+        <field name="name">expenses_detail</field>
+        <field name="description">Expenses</field>
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="style_detail_indent" />
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="kpi_pl_comp_expenses_detail_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_pl_comp_expenses_detail" />
+        <field name="name">balp[('account_type', 'in', ('expense', 'expense_depreciation'))][]</field>
+    </record>
+
+    <!-- Total Expenses: Ubicado al final de los gastos -->
+    <record id="kpi_pl_comp_total_expenses" model="mis.report.kpi">
+        <field name="report_id" ref="report_pl_comparativo" />
+        <field name="name">total_expenses</field>
+        <field name="description">Total Expenses</field>
+        <field name="style_id" ref="style_subtotal" />
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">45</field>
+    </record>
+    <record id="kpi_pl_comp_total_expenses_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_pl_comp_total_expenses" />
+        <field name="name">expenses_detail</field>
+    </record>
+
+    <!-- ═══ 5. NET PROFIT / UTILIDAD NETA DEL PERÍODO ═══ -->
+    <record id="kpi_pl_comp_net_profit" model="mis.report.kpi">
+        <field name="report_id" ref="report_pl_comparativo" />
+        <field name="name">net_profit</field>
+        <field name="description">Net Income / Utilidad Neta</field>
+        <field name="style_id" ref="style_total" />
+        <field name="type">num</field>
+        <field name="compare_method">pct</field>
+        <field name="accumulation_method">sum</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="kpi_pl_comp_net_profit_expr" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_pl_comp_net_profit" />
+        <field name="name">gross_profit - total_expenses</field>
+    </record>
+
+</odoo>

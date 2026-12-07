@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <!-- Herencia para mejorar la diagramación y estilos del PDF de MIS Builder -->
+    <template id="report_mis_report_instance_improved" inherit_id="mis_builder.report_mis_report_instance">
+        <xpath expr="//div[hasclass('mis_table')]" position="before">
+            <style>
+                .page {
+                    font-size: 10px !important;
+                }
+                .mis_table {
+                    width: 100% !important;
+                    table-layout: fixed !important;
+                    font-size: 9.5px !important;
+                }
+                .mis_table .mis_row {
+                    border-bottom: 1px solid #e0e0e0 !important;
+                    padding: 2px 3px !important;
+                }
+                /* Primera columna (Conceptos / Cuentas): 38% del ancho total */
+                .mis_table .mis_cell:first-child,
+                .mis_table .mis_rowlabel {
+                    width: 38% !important;
+                    max-width: 38% !important;
+                    text-align: left !important;
+                    padding-left: 4px !important;
+                    padding-right: 6px !important;
+                    word-wrap: break-word !important;
+                    line-height: 1.15 !important;
+                }
+                /* Columnas numéricas: repartidas uniformemente en el 62% restante */
+                .mis_table .mis_cell.mis_amount,
+                .mis_table .mis_thead .mis_cell.mis_collabel:not(:first-child) {
+                    text-align: right !important;
+                    padding-right: 4px !important;
+                    font-variant-numeric: tabular-nums !important;
+                }
+                .mis_table .mis_thead .mis_cell.mis_collabel {
+                    background-color: #f5f6f8 !important;
+                    font-weight: bold !important;
+                    font-size: 9.5px !important;
+                    padding: 4px 2px !important;
+                    vertical-align: middle !important;
+                }
+            </style>
+        </xpath>
+    </template>
+
+</odoo>

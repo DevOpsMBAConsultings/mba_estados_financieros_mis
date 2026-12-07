@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="0">
+
+    <!-- Formato de papel Horizontal / Landscape para Estados Financieros MIS -->
+    <record id="paperformat_mis_landscape" model="report.paperformat">
+        <field name="name">MIS Reports - Horizontal Landscape</field>
+        <field name="default" eval="False" />
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">15</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False" />
+        <field name="header_spacing">10</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Asignar el formato horizontal a la acción de reporte PDF de MIS Builder -->
+    <record id="mis_builder.qweb_pdf_export" model="ir.actions.report">
+        <field name="paperformat_id" ref="paperformat_mis_landscape" />
+    </record>
+
+</odoo>
