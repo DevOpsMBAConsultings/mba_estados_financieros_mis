@@ -80,3 +80,37 @@ def _apply_brand_theme(env, company=None):
 
 def post_init_hook(env):
     _apply_brand_theme(env)
+    _rename_reports(env)
+
+
+# Reportes renombrados a la convención de Odoo Enterprise.
+# Se aplican en los dos idiomas porque el nombre es un campo traducible: si se
+# escribe sólo en en_US, la vista sigue mostrando la traducción vieja.
+_RENOMBRES = {
+    "mis_template_financial_report.report_bs": ("Balance de situación", "Balance Sheet"),
+    "mis_template_financial_report.report_pl": ("Pérdidas y ganancias", "Profit and Loss"),
+    "mba_estados_financieros_mis.report_bs_comparativo": ("Balance de situación (comparativo)", "Balance Sheet (comparative)"),
+    "mba_estados_financieros_mis.report_pl_comparativo": ("Pérdidas y ganancias (comparativo)", "Profit and Loss (comparative)"),
+    "mba_estados_financieros_mis.report_ventas": ("Pérdidas y ganancias - Ventas", "Profit and Loss - Sales"),
+    "mba_estados_financieros_mis.report_efe": ("Estado de flujos de efectivo", "Statement of Cash Flows"),
+    "mba_estados_financieros_mis.report_libro_mayor": ("Libro mayor", "General Ledger"),
+    "mba_estados_financieros_mis.report_patrimonio": ("Estado de Cambios en el Patrimonio", "Statement of Changes in Equity"),
+    "mba_estados_financieros_mis.instance_libro_mayor": ("Libro mayor", "General Ledger"),
+    "mba_estados_financieros_mis.instance_efe": ("Estado de flujos de efectivo", "Statement of Cash Flows"),
+    "mba_estados_financieros_mis.instance_bs_comparativo_ejecutivo": ("Balance de situación - Comparativo", "Balance Sheet - Comparative"),
+    "mba_estados_financieros_mis.instance_pl_comparativo_mensual": ("Pérdidas y ganancias - Comparativo mensual", "Profit and Loss - Monthly comparison"),
+    "mba_estados_financieros_mis.instance_estado_resultados": ("Pérdidas y ganancias - Mensual", "Profit and Loss - Monthly"),
+    "mba_estados_financieros_mis.instance_balance_general": ("Balance de situación - Mensual", "Balance Sheet - Monthly"),
+    "mba_estados_financieros_mis.instance_estado_resultados_ventas": ("Pérdidas y ganancias - Ventas (mensual)", "Profit and Loss - Sales (monthly)"),
+    "mba_estados_financieros_mis.instance_cambios_patrimonio": ("Estado de Cambios en el Patrimonio", "Statement of Changes in Equity"),
+}
+
+
+def _rename_reports(env):
+    """Alinea los nombres de los reportes con los de Odoo Enterprise."""
+    for xmlid, (es, en) in _RENOMBRES.items():
+        rec = env.ref(xmlid, raise_if_not_found=False)
+        if not rec:
+            continue
+        rec.with_context(lang="es_419").write({"name": es})
+        rec.with_context(lang="en_US").write({"name": en})
