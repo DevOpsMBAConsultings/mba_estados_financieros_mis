@@ -7,7 +7,7 @@
          "Balance general" de Odoo Enterprise (Libros contables). -->
     <record id="instance_balance_general_tb" model="mis.report.instance">
         <field name="name">Balance general</field>
-        <field name="report_id" ref="report_libro_mayor" />
+        <field name="report_id" ref="report_balance_general_tb" />
     </record>
 
     <record id="instance_balance_general_tb_periodo" model="mis.report.instance.period">

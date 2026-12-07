@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Libro mayor por cuenta - equivalente MIS Builder del "General Ledger" de
+    Odoo Enterprise.
+
+    Qué muestra: una fila por cuenta (se abre sola con auto_expand_accounts),
+    con columnas Saldo inicial / Debe / Haber / Saldo del período elegido.
+    Clic en cualquier celda -> drill-down nativo de MIS Builder a los apuntes
+    (account.move.line) que la componen.
+
+    Qué NO es: el listado asiento por asiento con saldo acumulado. MIS Builder
+    agrega por dimensión, no lista movimientos; para eso está el "Libro mayor"
+    de account_financial_report, que sigue disponible.
+
+    Sintaxis de expresiones (importante): el parser de MIS Builder extrae el
+    dominio con una regex NO-GREEDY entre corchetes, así que se detiene en el
+    primer ']' y no admite listas anidadas. Por eso las expresiones van con el
+    selector de cuentas y el dominio de apuntes VACÍOS: deb[][] = todos los
+    apuntes del período, sin filtro.
+
+    Campos del parser (aep.py):
+      bal = saldo (debe - haber), deb = suma del debe, crd = suma del haber
+      modos: (sin modo) = variación del período, i = saldo inicial, e = saldo final
+-->
+<odoo noupdate="0">
+
+    <record id="report_balance_general_tb" model="mis.report">
+        <field name="name">Balance general</field>
+        <field name="style_id" ref="style_report_base" />
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- ═══ Columnas (sub-KPIs)                                        ═══ -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <record id="subkpi_bg_saldo_inicial" model="mis.report.subkpi">
+        <field name="report_id" ref="report_balance_general_tb" />
+        <field name="name">saldo_inicial</field>
+        <field name="description">Saldo inicial</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="subkpi_bg_debe" model="mis.report.subkpi">
+        <field name="report_id" ref="report_balance_general_tb" />
+        <field name="name">debe</field>
+        <field name="description">Debe</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="subkpi_bg_haber" model="mis.report.subkpi">
+        <field name="report_id" ref="report_balance_general_tb" />
+        <field name="name">haber</field>
+        <field name="description">Haber</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="subkpi_bg_saldo" model="mis.report.subkpi">
+        <field name="report_id" ref="report_balance_general_tb" />
+        <field name="name">saldo</field>
+        <field name="description">Saldo</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- ═══ Fila: movimientos por cuenta                               ═══ -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <record id="kpi_bg_movimientos" model="mis.report.kpi">
+        <field name="report_id" ref="report_balance_general_tb" />
+        <field name="name">movimientos</field>
+        <field name="description">Movimientos del período</field>
+        <field name="type">num</field>
+        <field name="multi" eval="True" />
+        <field name="auto_expand_accounts" eval="True" />
+        <field name="auto_expand_accounts_style_id" ref="style_detail_indent" />
+        <field name="style_id" ref="style_group_header" />
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="expr_bg_saldo_inicial" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bg_movimientos" />
+        <field name="subkpi_id" ref="subkpi_bg_saldo_inicial" />
+        <field name="name">bali[][]</field>
+    </record>
+    <record id="expr_bg_debe" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bg_movimientos" />
+        <field name="subkpi_id" ref="subkpi_bg_debe" />
+        <field name="name">deb[][]</field>
+    </record>
+    <record id="expr_bg_haber" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bg_movimientos" />
+        <field name="subkpi_id" ref="subkpi_bg_haber" />
+        <field name="name">crd[][]</field>
+    </record>
+    <record id="expr_bg_saldo" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bg_movimientos" />
+        <field name="subkpi_id" ref="subkpi_bg_saldo" />
+        <field name="name">bale[][]</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- ═══ Fila: resultado acumulado no distribuido                   ═══ -->
+    <!-- Al abrir el ejercicio MIS pone en cero las cuentas de resultado y  -->
+    <!-- deja el resultado pendiente en "no asignado" (modo 'u'). Sin esta  -->
+    <!-- fila el total del libro mayor no cuadra contra la contabilidad.    -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <record id="kpi_bg_resultado" model="mis.report.kpi">
+        <field name="report_id" ref="report_balance_general_tb" />
+        <field name="name">resultado_acumulado</field>
+        <field name="description">Resultado acumulado (cierre pendiente)</field>
+        <field name="type">num</field>
+        <field name="multi" eval="True" />
+        <field name="style_id" ref="style_subtotal" />
+        <field name="sequence">20</field>
+    </record>
+    <record id="expr_bg_res_inicial" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bg_resultado" />
+        <field name="subkpi_id" ref="subkpi_bg_saldo_inicial" />
+        <field name="name">balu[][]</field>
+    </record>
+    <record id="expr_bg_res_debe" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bg_resultado" />
+        <field name="subkpi_id" ref="subkpi_bg_debe" />
+        <field name="name">balu[][]*0</field>
+    </record>
+    <record id="expr_bg_res_haber" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bg_resultado" />
+        <field name="subkpi_id" ref="subkpi_bg_haber" />
+        <field name="name">balu[][]*0</field>
+    </record>
+    <record id="expr_bg_res_saldo" model="mis.report.kpi.expression">
+        <field name="kpi_id" ref="kpi_bg_resultado" />
+        <field name="subkpi_id" ref="subkpi_bg_saldo" />
+        <field name="name">balu[][]</field>
+    </record>
+
+</odoo>
