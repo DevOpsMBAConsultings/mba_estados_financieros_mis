@@ -17,4 +17,22 @@
         <field name="sequence">10</field>
     </record>
 
+
+    <!-- Variante acumulada: desde el inicio de la contabilidad, sin saldo inicial.
+         Así el Debe/Haber total coincide con el Libro mayor de Enterprise, que
+         suma también los saldos de apertura como movimientos. -->
+    <record id="instance_libro_mayor_acumulado" model="mis.report.instance">
+        <field name="name">Libro mayor (acumulado)</field>
+        <field name="report_id" ref="report_libro_mayor" />
+        <field name="comparison_mode" eval="True" />
+    </record>
+    <record id="instance_lm_acum_periodo" model="mis.report.instance.period">
+        <field name="name">Desde el inicio</field>
+        <field name="report_instance_id" ref="instance_libro_mayor_acumulado" />
+        <field name="source">actuals</field>
+        <field name="mode">fix</field>
+        <field name="manual_date_from">2000-01-01</field>
+        <field name="manual_date_to">2099-12-31</field>
+        <field name="sequence">10</field>
+    </record>
 </odoo>
