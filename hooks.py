@@ -107,10 +107,21 @@ _RENOMBRES = {
 
 
 def _rename_reports(env):
-    """Alinea los nombres de los reportes con los de Odoo Enterprise."""
+    """Alinea los nombres de los reportes con los de Odoo Enterprise.
+
+    Se escribe en TODAS las variantes de español cargadas (es_419, es_PA,
+    es_ES...) porque los clientes de Panamá usan es_PA y Odoo no traduce
+    entre variantes: si falta la del idioma activo, cae al nombre base (en_US)
+    y el usuario ve el nombre en inglés.
+    """
+    # solo idiomas ACTIVOS: escribir en uno inactivo (es_AR, es_CL...) lanza
+    # "Invalid language code" y corta el resto del renombrado
+    codigos = env["res.lang"].search([("active", "=", True)]).mapped("code")
+    espanoles = [c for c in codigos if c.startswith("es")]
     for xmlid, (es, en) in _RENOMBRES.items():
         rec = env.ref(xmlid, raise_if_not_found=False)
         if not rec:
             continue
-        rec.with_context(lang="es_419").write({"name": es})
         rec.with_context(lang="en_US").write({"name": en})
+        for code in espanoles:
+            rec.with_context(lang=code).write({"name": es})
